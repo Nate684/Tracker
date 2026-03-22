@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+<meta name="apple-mobile-web-app-title" content="Recruit"/>
+<meta name="theme-color" content="#080810"/>
+<title>Recruit</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Syne:wght@400;500;700;800&display=swap');
+:root {
+  --bg:#080810;--surface:#111118;--surface2:#1a1a24;--surface3:#22222e;
+  --border:rgba(255,255,255,0.07);--border2:rgba(255,255,255,0.13);
+  --text:#eeeef5;--muted:#5a5a72;--faint:#1e1e2a;
+  --green:#3ddc84;--green-bg:rgba(61,220,132,0.09);--green-dim:rgba(61,220,132,0.2);
+  --red:#ff6b6b;--red-bg:rgba(255,107,107,0.09);
+  --blue:#5b9cf6;--blue-bg:rgba(91,156,246,0.09);
+  --purple:#9d7fea;--purple-bg:rgba(157,127,234,0.09);
+  --amber:#f5a623;--amber-bg:rgba(245,166,35,0.09);
+  --r:14px;--rsm:9px;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+html,body{background:var(--bg);color:var(--text);font-family:'Syne',sans-serif;min-height:100vh;overscroll-behavior:none;}
+.app{max-width:430px;margin:0 auto;padding:env(safe-area-inset-top,20px) 0 calc(env(safe-area-inset-bottom,0px) + 76px);}
+.why-card{margin:16px 16px 0;background:var(--surface);border:1px solid var(--border2);border-radius:var(--r);padding:16px 18px;position:relative;overflow:hidden;cursor:pointer;}
+.why-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--green),var(--blue),var(--purple));opacity:0.7;}
+.why-label{font-size:9px;font-family:'DM Mono',monospace;color:var(--muted);text-transform:uppercase;letter-spacing:0.1em;margin-bottom:8px;}
+.why-text{font-size:14px;font-weight:700;color:var(--text);line-height:1.5;letter-spacing:-0.1px;min-height:42px;}
+.why-dots{display:flex;gap:5px;margin-top:12px;}
+.why-dot{width:5px;height:5px;border-radius:50%;background:var(--faint);cursor:pointer;transition:background 0.2s;}
+.why-dot.on{background:var(--green);}
+.header{padding:16px 16px 10px;display:flex;align-items:center;justify-content:space-between;}
+.header h1{font-size:20px;font-weight:800;letter-spacing:-0.5px;}
+.week-ctrl{display:flex;align-items:center;background:var(--surface);border:1px solid var(--border2);border-radius:20px;overflow:hidden;}
+.week-ctrl button{background:none;border:none;color:var(--muted);cursor:pointer;font-size:16px;padding:5px 11px;line-height:1;}
+.week-ctrl button:active{color:var(--text);}
+.week-ctrl span{font-size:11px;font-family:'DM Mono',monospace;color:var(--text);min-width:44px;text-align:center;}
+.streak-wrap{padding:0 16px 14px;}
+.streak-bar{display:flex;align-items:center;gap:4px;}
+.s-pip{flex:1;height:4px;border-radius:2px;background:var(--faint);cursor:pointer;transition:background 0.2s;}
+.s-pip.done{background:var(--green);}
+.s-pip.cur{background:var(--blue);}
+.streak-meta{display:flex;justify-content:space-between;margin-top:6px;}
+.streak-meta span{font-size:10px;font-family:'DM Mono',monospace;color:var(--muted);}
+.summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;padding:0 16px 14px;}
+.s-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--rsm);padding:11px 10px;}
+.s-card-label{font-size:9px;font-family:'DM Mono',monospace;color:var(--muted);margin-bottom:4px;text-transform:uppercase;letter-spacing:0.05em;}
+.s-card-val{font-size:21px;font-weight:700;}
+.s-card-sub{font-size:9px;color:var(--muted);margin-top:2px;font-family:'DM Mono',monospace;}
+.cal-wrap{padding:0 16px 14px;}
+.cal-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;}
+.cal-cell{background:var(--surface);border:1px solid var(--border);border-radius:var(--rsm);padding:7px 3px;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;transition:border-color 0.15s,background 0.15s;min-height:68px;justify-content:center;}
+.cal-cell:active{background:var(--surface2);}
+.cal-cell.active{border-color:var(--green);background:var(--green-bg);}
+.cal-day-name{font-size:8px;font-family:'DM Mono',monospace;color:var(--muted);text-transform:uppercase;letter-spacing:0.04em;}
+.cal-day-label{font-size:11px;font-weight:700;color:var(--text);}
+.cal-cell.active .cal-day-label{color:var(--green);}
+.pip-row{display:flex;gap:2px;flex-wrap:wrap;justify-content:center;min-height:5px;}
+.pip{width:4px;height:4px;border-radius:50%;background:var(--faint);}
+.pip.on{background:var(--green);}
+.cal-frac{font-size:8px;font-family:'DM Mono',monospace;color:var(--muted);}
+.cal-cell.active .cal-frac{color:var(--green);}
+.day-panel{padding:0 16px;}
+.day-hdr{margin-bottom:12px;}
+.day-title{font-size:22px;font-weight:800;letter-spacing:-0.4px;}
+.day-prog-text{font-size:11px;font-family:'DM Mono',monospace;color:var(--muted);margin-top:4px;}
+.prog-bar{height:3px;background:var(--faint);border-radius:2px;margin-top:7px;overflow:hidden;}
+.prog-fill{height:100%;background:var(--green);border-radius:2px;transition:width 0.35s ease;}
+.stake{border-radius:var(--rsm);padding:10px 13px;font-size:11px;font-family:'DM Mono',monospace;line-height:1.65;margin-bottom:7px;border-left:2px solid;border-top-left-radius:0;border-bottom-left-radius:0;}
+.stake-red{background:var(--red-bg);color:var(--red);border-color:var(--red);}
+.stake-green{background:var(--green-bg);color:var(--green);border-color:var(--green);}
+.stake-blue{background:var(--blue-bg);color:var(--blue);border-color:var(--blue);}
+.stake-purple{background:var(--purple-bg);color:var(--purple);border-color:var(--purple);}
+.stake-amber{background:var(--amber-bg);color:var(--amber);border-color:var(--amber);}
+.sec-label{font-size:9px;font-family:'DM Mono',monospace;color:var(--muted);text-transform:uppercase;letter-spacing:0.08em;margin:14px 0 6px;}
+.task{display:flex;align-items:center;gap:11px;background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:13px;margin-bottom:5px;cursor:pointer;transition:border-color 0.15s,background 0.15s;user-select:none;}
+.task:active{background:var(--surface2);}
+.task.done{border-color:var(--green-dim);background:var(--green-bg);}
+.task-cb{width:22px;height:22px;border-radius:6px;border:1.5px solid var(--border2);flex-shrink:0;display:flex;align-items:center;justify-content:center;transition:all 0.15s;}
+.task.done .task-cb{background:var(--green);border-color:var(--green);}
+.task-cb svg{display:none;}
+.task.done .task-cb svg{display:block;}
+.task-info{flex:1;}
+.task-name{font-size:14px;font-weight:500;color:var(--text);line-height:1.3;}
+.task.done .task-name{color:var(--green);}
+.task-target{font-size:10px;font-family:'DM Mono',monospace;color:var(--muted);margin-top:2px;}
+.pass-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:13px;margin-bottom:5px;}
+.pass-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;}
+.pass-name{font-size:14px;font-weight:500;}
+.pass-pct{font-size:19px;font-weight:700;font-family:'DM Mono',monospace;}
+.pass-pct.good{color:var(--green);}
+.pass-pct.bad{color:var(--red);}
+.pass-pct.neutral{color:var(--muted);}
+.pass-inputs{display:flex;align-items:center;gap:7px;}
+.pass-inputs input{flex:1;background:var(--surface2);border:1px solid var(--border2);border-radius:var(--rsm);color:var(--text);font-family:'DM Mono',monospace;font-size:15px;padding:8px;text-align:center;-moz-appearance:textfield;}
+.pass-inputs input::-webkit-outer-spin-button,.pass-inputs input::-webkit-inner-spin-button{-webkit-appearance:none;}
+.pass-inputs input:focus{outline:none;border-color:var(--green);}
+.pass-sep{color:var(--muted);font-family:'DM Mono',monospace;}
+.pass-labels{display:flex;justify-content:space-between;margin-top:5px;}
+.pass-labels span{flex:1;text-align:center;font-size:9px;font-family:'DM Mono',monospace;color:var(--muted);text-transform:uppercase;letter-spacing:0.05em;}
+.pass-bar{height:3px;background:var(--faint);border-radius:2px;margin-top:10px;overflow:hidden;}
+.pass-bar-fill{height:100%;border-radius:2px;transition:width 0.3s;}
+.notes-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:13px;margin-bottom:5px;}
+.notes-label{font-size:9px;font-family:'DM Mono',monospace;color:var(--muted);text-transform:uppercase;letter-spacing:0.08em;margin-bottom:8px;}
+.notes-card textarea{width:100%;background:var(--surface2);border:1px solid var(--border);border-radius:var(--rsm);color:var(--text);font-family:'DM Mono',monospace;font-size:12px;line-height:1.7;padding:10px;resize:none;min-height:80px;}
+.notes-card textarea:focus{outline:none;border-color:var(--green);}
+.notes-card textarea::placeholder{color:var(--muted);}
+.reflect-card{background:var(--surface);border:1px solid var(--amber);border-radius:var(--r);padding:14px;margin-bottom:5px;}
+.reflect-hdr{display:flex;align-items:center;gap:8px;margin-bottom:12px;}
+.reflect-badge{font-size:9px;font-family:'DM Mono',monospace;background:var(--amber-bg);color:var(--amber);padding:3px 8px;border-radius:10px;text-transform:uppercase;letter-spacing:0.06em;}
+.reflect-title{font-size:13px;font-weight:700;color:var(--amber);}
+.reflect-q{font-size:11px;font-family:'DM Mono',monospace;color:var(--muted);margin-bottom:6px;}
+.reflect-card textarea{width:100%;background:var(--surface2);border:1px solid var(--border);border-radius:var(--rsm);color:var(--text);font-family:'DM Mono',monospace;font-size:12px;line-height:1.7;padding:9px;resize:none;min-height:64px;margin-bottom:10px;}
+.reflect-card textarea:last-child{margin-bottom:0;}
+.reflect-card textarea:focus{outline:none;border-color:var(--amber);}
+.reflect-card textarea::placeholder{color:var(--muted);}
+.bottom-nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:430px;background:var(--surface);border-top:1px solid var(--border);display:flex;padding:10px 20px calc(env(safe-area-inset-bottom,0px) + 8px);}
+.nav-btn{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;background:none;border:none;cursor:pointer;padding:5px 0;color:var(--muted);font-family:'DM Mono',monospace;font-size:9px;letter-spacing:0.05em;text-transform:uppercase;transition:color 0.15s;}
+.nav-btn.active{color:var(--green);}
+.nav-btn svg{width:19px;height:19px;}
+.goals-view{padding:0 16px;}
+.goal-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:16px;margin-bottom:8px;}
+.goal-top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:8px;}
+.goal-title{font-size:14px;font-weight:700;line-height:1.35;}
+.goal-badge{font-size:9px;font-family:'DM Mono',monospace;padding:3px 8px;border-radius:10px;white-space:nowrap;flex-shrink:0;}
+.badge-s{background:var(--blue-bg);color:var(--blue);}
+.badge-a{background:var(--purple-bg);color:var(--purple);}
+.badge-r{background:var(--amber-bg);color:var(--amber);}
+.badge-h{background:var(--green-bg);color:var(--green);}
+.goal-stake{font-size:11px;font-family:'DM Mono',monospace;color:var(--muted);line-height:1.65;border-left:2px solid var(--faint);padding-left:10px;}
+.goal-target{display:flex;align-items:center;justify-content:space-between;margin-top:10px;padding-top:10px;border-top:1px solid var(--border);}
+.goal-target-label{font-size:10px;font-family:'DM Mono',monospace;color:var(--muted);}
+.goal-target-val{font-size:11px;font-weight:700;font-family:'DM Mono',monospace;color:var(--green);}
+.journal-view{padding:0 16px;}
+.j-week{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:14px;margin-bottom:8px;}
+.j-week-label{font-size:10px;font-family:'DM Mono',monospace;color:var(--muted);text-transform:uppercase;letter-spacing:0.06em;margin-bottom:10px;}
+.j-day{margin-bottom:10px;padding-bottom:10px;border-bottom:1px solid var(--border);}
+.j-day:last-child{border-bottom:none;margin-bottom:0;padding-bottom:0;}
+.j-day-name{font-size:11px;font-weight:700;color:var(--text);margin-bottom:3px;}
+.j-note{font-size:11px;font-family:'DM Mono',monospace;color:var(--muted);line-height:1.6;}
+.j-reflect{font-size:11px;font-family:'DM Mono',monospace;color:var(--amber);line-height:1.6;margin-top:4px;}
+.j-empty{font-size:12px;font-family:'DM Mono',monospace;color:var(--muted);padding:20px 0;}
+</style>
+</head>
+<body>
+<div class="app">
+<div id="view-tracker">
+  <div class="why-card" id="why-card">
+    <div class="why-label">why you're doing this</div>
+    <div class="why-text" id="why-text"></div>
+    <div class="why-dots" id="why-dots"></div>
+  </div>
+  <div class="header">
+    <h1>Recruit</h1>
+    <div class="week-ctrl">
+      <button onclick="shiftWeek(-1)">‹</button>
+      <span id="week-label">Wk 1</span>
+      <button onclick="shiftWeek(1)">›</button>
+    </div>
+  </div>
+  <div class="streak-wrap">
+    <div class="streak-bar" id="streak-bar"></div>
+    <div class="streak-meta"><span>12-week streak</span><span id="streak-count">0 perfect weeks</span></div>
+  </div>
+  <div class="summary">
+    <div class="s-card"><div class="s-card-label">Soccer</div><div class="s-card-val" id="m-soccer">0/4</div><div class="s-card-sub">target 4</div></div>
+    <div class="s-card"><div class="s-card-label">Academics</div><div class="s-card-val" id="m-acad">0/2</div><div class="s-card-sub">target 2</div></div>
+    <div class="s-card"><div class="s-card-label">Pass rate</div><div class="s-card-val" id="m-pass">—</div><div class="s-card-sub">target 80%</div></div>
+  </div>
+  <div class="cal-wrap"><div class="cal-grid" id="cal-grid"></div></div>
+  <div class="day-panel" id="day-panel"></div>
+</div>
+
+<div id="view-goals" style="display:none;padding-top:16px;">
+  <div class="header"><h1>Goals</h1></div>
+  <div class="goals-view" id="goals-content"></div>
+</div>
+
+<div id="view-journal" style="display:none;padding-top:16px;">
+  <div class="header"><h1>Journal</h1></div>
+  <div class="journal-view" id="journal-content"></div>
+</div>
+
+<div class="bottom-nav">
+  <button class="nav-btn active" id="nav-tracker" onclick="switchView('tracker')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+    Tracker
+  </button>
+  <button class="nav-btn" id="nav-goals" onclick="switchView('goals')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/><line x1="12" y1="3" x2="12" y2="5"/><line x1="12" y1="19" x2="12" y2="21"/><line x1="3" y1="12" x2="5" y2="12"/><line x1="19" y1="12" x2="21" y2="12"/></svg>
+    Goals
+  </button>
+  <button class="nav-btn" id="nav-journal" onclick="switchView('journal')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="12" y2="17"/></svg>
+    Journal
+  </button>
+</div>
+</div>
+
+<script>
+const DAYS_SHORT=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+const DAYS_FULL=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+const WEEKS=12;
+const WHY=[
+  "UChicago doesn't recruit players who coast. Every session, every chapter, every check-in is proof you deserve a spot.",
+  "Williams. UChicago. Conn College. The roster spots exist. The question is whether you did the work to earn one.",
+  "Your book is the thing no other recruit will have. One chapter a week. By application season, it's done.",
+  "80% pass completion. 13 → 16 FMS. These aren't arbitrary — they're the numbers that get coaches to say yes.",
+  "The player who gets recruited isn't always the most talented. It's the one who is most prepared. Be that player.",
+  "Every morning you do the pushups before your phone, you're proving to yourself you can be trusted under pressure.",
+  "Recruited athletes don't skip the boring stuff. The boring stuff is exactly what separates them.",
+];
+const REFLECT_QS=[
+  {id:'r1',q:'What was your biggest win this week?',ph:'Be specific — what actually went well?'},
+  {id:'r2',q:'What held you back?',ph:'Honest. What got in the way?'},
+  {id:'r3',q:'One thing you\'d do differently next week?',ph:'One actionable change...'},
+];
+const DAY_TASKS={
+  0:[
+    {id:'weekly-plan',name:'Plan the week ahead',target:'Sunday planning session',section:'Weekly'},
+    {id:'book',name:'Book chapter written',target:'1 chapter — your UChicago edge',section:'Academics'},
+    {id:'pushups',name:'10 pushups on waking',target:'Before phone, every morning',section:'Daily habits'},
+    {id:'social',name:'Social media limit held',target:'Within your cap all day',section:'Daily habits'},
+    {id:'night-plan',name:'Nightly plan done',target:'3 priorities for tomorrow',section:'Daily habits'},
+  ],
+  1:[
+    {id:'prehab',name:'Prehab / strength',target:'Morning before school',section:'Soccer'},
+    {id:'fms',name:'FMS session with trainer',target:'Completed',section:'Soccer'},
+    {id:'tech',name:'Technical training',target:'After school session',section:'Soccer'},
+    {id:'pushups',name:'10 pushups on waking',target:'Before phone',section:'Daily habits'},
+    {id:'social',name:'Social media limit held',target:'Within your cap',section:'Daily habits'},
+    {id:'night-plan',name:'Nightly plan done',target:'3 priorities for tomorrow',section:'Daily habits'},
+  ],
+  2:[
+    {id:'prehab',name:'Prehab / strength',target:'Morning before school',section:'Soccer'},
+    {id:'pos',name:'Positional training',target:'After school session',section:'Soccer'},
+    {id:'pushups',name:'10 pushups on waking',target:'Before phone',section:'Daily habits'},
+    {id:'social',name:'Social media limit held',target:'Within your cap',section:'Daily habits'},
+    {id:'night-plan',name:'Nightly plan done',target:'3 priorities for tomorrow',section:'Daily habits'},
+  ],
+  3:[
+    {id:'fms',name:'FMS session with trainer',target:'Completed',section:'Soccer'},
+    {id:'game-wed',name:'Game pass completion',target:'80% or above',section:'Soccer',pass:true},
+    {id:'pushups',name:'10 pushups on waking',target:'Before phone',section:'Daily habits'},
+    {id:'social',name:'Social media limit held',target:'Within your cap',section:'Daily habits'},
+    {id:'night-plan',name:'Nightly plan done',target:'3 priorities for tomorrow',section:'Daily habits'},
+  ],
+  4:[
+    {id:'pushups',name:'10 pushups on waking',target:'Before phone',section:'Daily habits'},
+    {id:'social',name:'Social media limit held',target:'Within your cap',section:'Daily habits'},
+    {id:'night-plan',name:'Nightly plan done',target:'3 priorities for tomorrow',section:'Daily habits'},
+  ],
+  5:[
+    {id:'fms-fri',name:'FMS session',target:'Morning before school/game',section:'Soccer'},
+    {id:'game-fri',name:'Game pass completion',target:'80% or above',section:'Soccer',pass:true},
+    {id:'pushups',name:'10 pushups on waking',target:'Before phone',section:'Daily habits'},
+    {id:'social',name:'Social media limit held',target:'Within your cap',section:'Daily habits'},
+    {id:'night-plan',name:'Nightly plan done',target:'3 priorities for tomorrow',section:'Daily habits'},
+  ],
+  6:[
+    {id:'recruit',name:'Recruitment check-in',target:'Emails + 1–3 action items written',section:'Recruitment'},
+    {id:'book',name:'Book chapter (if not done)',target:'Must be done by Sunday',section:'Academics'},
+    {id:'pushups',name:'10 pushups on waking',target:'Before phone',section:'Daily habits'},
+    {id:'social',name:'Social media limit held',target:'Within your cap',section:'Daily habits'},
+    {id:'night-plan',name:'Nightly plan done',target:'3 priorities for tomorrow',section:'Daily habits'},
+  ],
+};
+const GOALS=[
+  {title:'Technical training 2x per week',badge:'Soccer',bcls:'badge-s',stake:'Miss a session = another recruited player gets the development edge you didn\'t take. Top programs want players who go beyond what\'s required.',target:'Technical + positional each week'},
+  {title:'FMS score 13 → 16',badge:'Soccer',bcls:'badge-s',stake:'Your FMS score signals durability and athleticism to coaches. 13 won\'t cut it at a top program. 16 tells them your body is ready for their level.',target:'3 FMS sessions per week with trainer'},
+  {title:'Prehab / strength 2x per week',badge:'Soccer',bcls:'badge-s',stake:'One injury during recruitment season can end everything. Prehab is not optional — it\'s insurance on your entire goal.',target:'Two morning sessions per week'},
+  {title:'80% pass completion per game',badge:'Soccer',bcls:'badge-s',stake:'That number is the line between a player coaches watch and one they recruit. Track every single game.',target:'Log completed + attempted after each game'},
+  {title:'Write one book chapter per week',badge:'Academics',bcls:'badge-a',stake:'This is your UChicago differentiator. Every other recruit is just a player. You\'re building something coaches can actually read. Miss a week and that edge shrinks. One chapter a week = done by application season.',target:'1 chapter done by Sunday, every week'},
+  {title:'Weekly recruitment check-in',badge:'Recruit',bcls:'badge-r',stake:'Coaches recruit players who communicate like professionals. One missed week of follow-up can cool a relationship that took months to build.',target:'Every Saturday — emails + action items'},
+  {title:'10 pushups every morning',badge:'Habits',bcls:'badge-h',stake:'It\'s not about the pushups. It\'s about proving every morning that you do what you say. That\'s the discipline coaches recruit.',target:'Before your phone, 7 days a week'},
+  {title:'Limit social media daily',badge:'Habits',bcls:'badge-h',stake:'Every hour scrolling is an hour not becoming the player you need to be. Recruited athletes protect their time like it\'s scarce — because it is.',target:'Set your cap and hold it every day'},
+  {title:'Plan tomorrow every night',badge:'Habits',bcls:'badge-h',stake:'5 minutes of planning = 2 hours of focus tomorrow. This is the habit that makes every other habit easier to keep.',target:'3 priorities written before bed, nightly'},
+];
+
+let week=0,selDay=new Date().getDay(),data={},currentView='tracker',whyIdx=0,whyTimer=null;
+
+function wkey(w,d){return 'w'+w+'d'+d;}
+function getD(w,d){if(!data[wkey(w,d)])data[wkey(w,d)]={checks:{},pc:{},pa:{},note:'',reflect:{}};return data[wkey(w,d)];}
+function save(){try{localStorage.setItem('recruit_v3',JSON.stringify({data,whyIdx}));}catch(e){}}
+function load(){try{const r=localStorage.getItem('recruit_v3');if(r){const p=JSON.parse(r);data=p.data||{};whyIdx=p.whyIdx||0;}}catch(e){}}
+
+function toggle(w,d,id){const dd=getD(w,d);dd.checks[id]=!dd.checks[id];save();render();}
+function setP(w,d,id,f,v){const dd=getD(w,d);if(f==='c')dd.pc[id]=v;else dd.pa[id]=v;save();render();}
+function saveNote(w,d,v){getD(w,d).note=v;save();}
+function saveRef(w,d,id,v){getD(w,d).reflect[id]=v;save();}
+function pct(c,a){if(!a||a==0)return null;return Math.round((c/a)*100);}
+function shiftWeek(dir){week=Math.max(0,Math.min(WEEKS-1,week+dir));render();}
+function selectDay(d){selDay=d;render();}
+
+function switchView(v){
+  currentView=v;
+  ['tracker','goals','journal'].forEach(n=>{
+    document.getElementById('view-'+n).style.display=n===v?'block':'none';
+    document.getElementById('nav-'+n).className='nav-btn'+(n===v?' active':'');
+  });
+  if(v==='goals')renderGoals();
+  if(v==='journal')renderJournal();
+}
+
+function dayNonPass(d){return DAY_TASKS[d].filter(t=>!t.pass);}
+function dayDone(w,d){const dd=getD(w,d);return dayNonPass(d).filter(t=>dd.checks[t.id]).length;}
+function dayTotal(d){return dayNonPass(d).length;}
+function weekSoccerDone(w){
+  const ids=['tech','pos','fms','fms-fri','prehab'];
+  let done=0;
+  ids.forEach(id=>{for(let d=0;d<7;d++){if(getD(w,d).checks[id]){done++;return;}}});
+  return Math.min(done,4);
+}
+function weekAcadDone(w){
+  let book=false,recruit=false;
+  for(let d=0;d<7;d++){const dd=getD(w,d);if(dd.checks['book'])book=true;if(dd.checks['recruit'])recruit=true;}
+  return (book?1:0)+(recruit?1:0);
+}
+function isWeekPerfect(w){return weekSoccerDone(w)>=4&&weekAcadDone(w)>=2;}
+function weekPassAvg(w){
+  let tc=0,ta=0;
+  [3,5].forEach(d=>{const dd=getD(w,d);DAY_TASKS[d].filter(t=>t.pass).forEach(t=>{tc+=parseInt(dd.pc[t.id])||0;ta+=parseInt(dd.pa[t.id])||0;});});
+  return pct(tc,ta);
+}
+
+function startWhyTimer(){
+  clearInterval(whyTimer);
+  whyTimer=setInterval(()=>{whyIdx=(whyIdx+1)%WHY.length;save();renderWhy();},8000);
+}
+
+function render(){
+  document.getElementById('week-label').textContent='Wk '+(week+1);
+  renderWhy();renderStreakBar();renderSummary();renderCal();renderDay();
+}
+
+function renderWhy(){
+  document.getElementById('why-text').textContent=WHY[whyIdx];
+  const dots=document.getElementById('why-dots');dots.innerHTML='';
+  WHY.forEach((_,i)=>{
+    const d=document.createElement('div');
+    d.className='why-dot'+(i===whyIdx?' on':'');
+    d.onclick=(idx=>e=>{e.stopPropagation();whyIdx=idx;save();renderWhy();startWhyTimer();})(i);
+    dots.appendChild(d);
+  });
+}
+
+function renderStreakBar(){
+  const bar=document.getElementById('streak-bar');bar.innerHTML='';
+  const cnt=Array.from({length:WEEKS},(_,i)=>i).filter(w=>isWeekPerfect(w)).length;
+  for(let w=0;w<WEEKS;w++){
+    const p=document.createElement('div');
+    p.className='s-pip'+(isWeekPerfect(w)?' done':w===week?' cur':'');
+    p.onclick=(ww=>()=>{week=ww;render();})(w);
+    bar.appendChild(p);
+  }
+  document.getElementById('streak-count').textContent=cnt+' perfect week'+(cnt!==1?'s':'');
+}
+
+function renderSummary(){
+  const sd=weekSoccerDone(week),ad=weekAcadDone(week),pa=weekPassAvg(week);
+  const ms=document.getElementById('m-soccer');ms.textContent=sd+'/4';ms.style.color=sd>=4?'var(--green)':'var(--red)';
+  const ma=document.getElementById('m-acad');ma.textContent=ad+'/2';ma.style.color=ad>=2?'var(--green)':'var(--red)';
+  const mp=document.getElementById('m-pass');mp.textContent=pa!==null?pa+'%':'—';mp.style.color=pa===null?'var(--muted)':pa>=80?'var(--green)':'var(--red)';
+}
+
+function renderCal(){
+  const grid=document.getElementById('cal-grid');grid.innerHTML='';
+  for(let d=0;d<7;d++){
+    const done=dayDone(week,d),total=dayTotal(d);
+    const cell=document.createElement('div');
+    cell.className='cal-cell'+(d===selDay?' active':'');
+    cell.onclick=(dd=>()=>selectDay(dd))(d);
+    const tasks=dayNonPass(d);
+    let pipHTML='';
+    for(let p=0;p<Math.min(tasks.length,5);p++){
+      pipHTML+=`<div class="pip${getD(week,d).checks[tasks[p].id]?' on':''}"></div>`;
+    }
+    cell.innerHTML=`<div class="cal-day-name">${DAYS_SHORT[d]}</div><div class="cal-day-label">${DAYS_SHORT[d][0]}</div><div class="pip-row">${pipHTML}</div><div class="cal-frac">${done}/${total}</div>`;
+    grid.appendChild(cell);
+  }
+}
+
+function renderDay(){
+  const panel=document.getElementById('day-panel');
+  const d=selDay,dd=getD(week,d);
+  const tasks=DAY_TASKS[d];
+  const nonPass=tasks.filter(t=>!t.pass);
+  const done=nonPass.filter(t=>dd.checks[t.id]).length;
+  const total=nonPass.length;
+  const pct100=total>0?Math.round((done/total)*100):0;
+  const soccerT=tasks.filter(t=>t.section==='Soccer'&&!t.pass);
+  const soccerDone=soccerT.filter(t=>dd.checks[t.id]).length;
+  const habitT=tasks.filter(t=>t.section==='Daily habits');
+  const habitDone=habitT.filter(t=>dd.checks[t.id]).length;
+  const acadT=tasks.filter(t=>t.section==='Academics');
+  const bookDone=dd.checks['book'];
+
+  let stakeHTML='';
+  if(acadT.length>0){
+    stakeHTML+=bookDone
+      ?`<div class="stake stake-green">Chapter written. UChicago sees a recruit who delivers every week. That's your edge — protect it.</div>`
+      :`<div class="stake stake-red">No chapter yet. This is the thing that separates you from every other applicant. UChicago doesn't need another soccer player — they need the one who wrote the book.</div>`;
+  }
+  if(soccerT.length>0){
+    stakeHTML+=soccerDone===soccerT.length
+      ?`<div class="stake stake-green">Soccer done. This is what a recruited athlete looks like on film and in the weight room.</div>`
+      :`<div class="stake stake-red">Unfinished soccer work. Another recruit is putting in the session you haven't done yet.</div>`;
+  }
+  if(tasks.some(t=>t.section==='Recruitment')){
+    stakeHTML+=dd.checks['recruit']
+      ?`<div class="stake stake-green">Recruitment handled. Coaches notice players who communicate consistently.</div>`
+      :`<div class="stake stake-blue">Recruitment check-in pending. Coaches respond to players who stay consistent.</div>`;
+  }
+  stakeHTML+=habitDone===habitT.length
+    ?`<div class="stake stake-green">All habits held. Discipline compounds — you're building it every day.</div>`
+    :`<div class="stake stake-purple">Habits build the discipline coaches recruit. Finish the day strong.</div>`;
+
+  const sections=[...new Set(tasks.map(t=>t.section))];
+  let taskHTML='';
+  sections.forEach(sec=>{
+    taskHTML+=`<div class="sec-label">${sec}</div>`;
+    tasks.filter(t=>t.section===sec).forEach(t=>{
+      if(t.pass){
+        const c=parseInt(dd.pc[t.id])||0,a=parseInt(dd.pa[t.id])||0;
+        const p=pct(c,a);
+        const pStr=p!==null?p+'%':'—';
+        const cls=p===null?'neutral':p>=80?'good':'bad';
+        const barW=p!==null?Math.min(p,100):0;
+        const barColor=p!==null&&p>=80?'var(--green)':'var(--red)';
+        taskHTML+=`<div class="pass-card">
+          <div class="pass-top"><div class="pass-name">${t.name}</div><div class="pass-pct ${cls}">${pStr}</div></div>
+          <div class="pass-inputs">
+            <input type="number" inputmode="numeric" placeholder="done" min="0" value="${dd.pc[t.id]||''}" oninput="setP(${week},${d},'${t.id}','c',this.value)"/>
+            <span class="pass-sep">/</span>
+            <input type="number" inputmode="numeric" placeholder="att" min="0" value="${dd.pa[t.id]||''}" oninput="setP(${week},${d},'${t.id}','a',this.value)"/>
+          </div>
+          <div class="pass-labels"><span>completed</span><span>attempted</span></div>
+          ${p!==null?`<div class="pass-bar"><div class="pass-bar-fill" style="width:${barW}%;background:${barColor};"></div></div>`:''}
+        </div>`;
+      } else {
+        const isDone=dd.checks[t.id];
+        taskHTML+=`<div class="task${isDone?' done':''}" onclick="toggle(${week},${d},'${t.id}')">
+          <div class="task-cb"><svg width="12" height="12" viewBox="0 0 12 12" fill="none"><polyline points="2,6 5,9 10,3" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div class="task-info"><div class="task-name">${t.name}</div><div class="task-target">${t.target}</div></div>
+        </div>`;
+      }
+    });
+  });
+
+  let reflectHTML='';
+  if(d===0){
+    reflectHTML=`<div class="sec-label">Weekly reflection</div><div class="reflect-card">
+      <div class="reflect-hdr"><span class="reflect-badge">Sunday</span><span class="reflect-title">End of week</span></div>
+      ${REFLECT_QS.map((q,i)=>`
+        <div class="reflect-q">${q.q}</div>
+        <textarea placeholder="${q.ph}" style="${i===REFLECT_QS.length-1?'margin-bottom:0':'margin-bottom:8px'}" oninput="saveRef(${week},${d},'${q.id}',this.value)">${dd.reflect[q.id]||''}</textarea>
+      `).join('')}
+    </div>`;
+  }
+
+  const noteHTML=`<div class="sec-label">Notes</div>
+    <div class="notes-card">
+      <div class="notes-label">Today's raw thoughts → future book material</div>
+      <textarea placeholder="How did today go? What happened, how you felt, what you noticed..." oninput="saveNote(${week},${d},this.value)">${dd.note||''}</textarea>
+    </div>`;
+
+  panel.innerHTML=`
+    <div class="day-hdr">
+      <div class="day-title">${DAYS_FULL[d]}</div>
+      <div class="day-prog-text">${done} of ${total} tasks · ${pct100}%</div>
+      <div class="prog-bar"><div class="prog-fill" style="width:${pct100}%"></div></div>
+    </div>
+    ${stakeHTML}${taskHTML}${reflectHTML}${noteHTML}
+  `;
+}
+
+function renderGoals(){
+  document.getElementById('goals-content').innerHTML=GOALS.map(g=>`
+    <div class="goal-card">
+      <div class="goal-top"><div class="goal-title">${g.title}</div><div class="goal-badge ${g.bcls}">${g.badge}</div></div>
+      <div class="goal-stake">${g.stake}</div>
+      <div class="goal-target"><span class="goal-target-label">how</span><span class="goal-target-val">${g.target}</span></div>
+    </div>`).join('');
+}
+
+function renderJournal(){
+  const el=document.getElementById('journal-content');
+  let html='';
+  for(let w=WEEKS-1;w>=0;w--){
+    let dayHTML='';
+    for(let d=0;d<7;d++){
+      const dd=getD(w,d);
+      const note=(dd.note||'').trim();
+      const refs=Object.entries(dd.reflect||{}).filter(([,v])=>v.trim());
+      if(note||refs.length){
+        dayHTML+=`<div class="j-day">
+          <div class="j-day-name">${DAYS_FULL[d]}</div>
+          ${note?`<div class="j-note">${note}</div>`:''}
+          ${refs.map(([,v])=>`<div class="j-reflect">${v}</div>`).join('')}
+        </div>`;
+      }
+    }
+    if(dayHTML){html+=`<div class="j-week"><div class="j-week-label">Week ${w+1}</div>${dayHTML}</div>`;}
+  }
+  el.innerHTML=html||`<div class="j-empty">No entries yet. Write notes on your daily tracker and they'll show up here — this is your book in raw form.</div>`;
+}
+
+load();render();startWhyTimer();
+
+document.getElementById('why-card').addEventListener('click',()=>{
+  whyIdx=(whyIdx+1)%WHY.length;save();renderWhy();startWhyTimer();
+});
+</script>
+</body>
+</html>
